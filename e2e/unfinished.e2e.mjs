@@ -6,7 +6,7 @@
 //   PLAYWRIGHT_MODULE         (an absolute path to a checkout's playwright/index.js)
 //
 //   • a clean page never warns; a painted one asks before it closes;
-//   • after a crash the picture is offered, and comes back pixel for pixel,
+//   • after a crash the picture is offered in its own tab and in no other, and comes back pixel for pixel,
 //     still unsaved, with its name; a floating paste comes with it;
 //   • Discard, Save and New each leave nothing to offer;
 //   • painting a 4096 × 4096 photo: the longest pause, with copies and without.
@@ -57,9 +57,12 @@ const type = await findBrowser()
 console.log(BROWSER)
 
 const OFFER = 'text=unsaved picture'
-const open = async (context) => {
-  const page = await context.newPage()
-  page.on('pageerror', (e) => check('no page error', false, e.message))
+const leaving = new Set()
+const open = async (context, tab) => {
+  const page = tab ?? await context.newPage()
+  leaving.delete(page)
+  // WebKit reports a worker still loading when the page goes as an error.
+  if (!tab) page.on('pageerror', (e) => { if (!(leaving.has(page) && /pngWorker.*access control/.test(e.message))) check('no page error', false, e.message) })
   await page.goto(BASE)
   await page.waitForFunction(() => window.__painterDoc?.surface)
   return page
@@ -96,8 +99,12 @@ const waitKept = async (page, n) => {
   for (let i = 0; i < 60; i++) { if ((await kept(page)).length === n) return true; await page.waitForTimeout(100) }
   return false
 }
-/** Close without asking, as a crash does. */
-const crash = (page) => page.close({ runBeforeUnload: false })
+/** Gone without being saved, but the tab comes back, as after a crash. */
+const crash = async (page) => {
+  leaving.add(page)
+  page.once('dialog', (d) => void d.accept())
+  await page.goto('about:blank')
+}
 const asks = async (page) => {
   let asked = false
   const on = (d) => { asked = d.type() === 'beforeunload'; void d.dismiss() }
@@ -122,9 +129,14 @@ const asks = async (page) => {
   const before = await print(page)
   await crash(page)
 
-  page = await open(context)
+  page = await open(context, page)
   await page.waitForSelector(OFFER)
   check('it is offered after a crash', true)
+  const next = await open(context)
+  await next.waitForTimeout(1500)
+  check('a new tab, so the next person, is not offered it', await next.locator(OFFER).count() === 0)
+  check('nor is it deleted there', (await kept(next)).length === 1)
+  await next.close()
   check('paint alone: nothing said about moving things', await page.locator('text=no longer be moved').count() === 0)
   await page.click('button:has-text("Restore")')
   await page.waitForFunction(() => window.__painterDoc.dirty)
@@ -133,7 +145,7 @@ const asks = async (page) => {
   check('and the offer goes', await page.locator(OFFER).count() === 0)
   await crash(page)
 
-  page = await open(context)
+  page = await open(context, page)
   await page.waitForSelector(OFFER)
   await page.click('button:has-text("Discard")')
   check('Discard leaves nothing', await waitKept(page, 0) && await page.locator(OFFER).count() === 0)
@@ -147,7 +159,7 @@ const asks = async (page) => {
   check('a floating paste is kept', await waitKept(page, 1))
   const pasted = await print(page)
   await crash(page)
-  page = await open(context)
+  page = await open(context, page)
   await page.waitForSelector('text=no longer be moved')
   check('and said to be flattened', true)
   await page.click('button:has-text("Restore")')

@@ -25,11 +25,12 @@ opened it in, and the page asks before it closes if you have unsaved changes.
 Copy and paste go through your own clipboard.
 
 While a picture has changes you haven't saved, a copy of it is kept in this
-browser, so a crash or a closed tab doesn't lose it. Painter offers it back the
-next time it opens. The copy is deleted when you save the picture, close it or
-choose Discard, and one more than 30 days old is deleted unasked. Anyone who uses this browser
-could be offered it, so on a shared computer save or close your picture before
-you leave.
+browser, so a reload or a crash doesn't lose it. Painter offers it back only in
+the tab you painted it in, so the next person to open Painter is not shown it.
+Closing that tab means it is not offered again. The copy is deleted when you
+save the picture, close it or choose Discard. If its tab never comes back, it is
+deleted the next time Painter opens after a day. On a shared computer, close
+your tabs before you leave: some browsers bring the last person's tabs back.
 
 ## What the app talks to a server for
 

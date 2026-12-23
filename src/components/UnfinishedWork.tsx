@@ -1,5 +1,7 @@
 // Looks after a picture that isn't saved: the browser asks before the tab
-// closes, a copy is kept on this device, and the copy is offered back next time.
+// closes, a copy is kept on this device, and the copy is offered back in the same
+// tab only: nobody signs in here, so the next person to open Painter in this
+// browser may be somebody else (James, 2026-12-23).
 import { useSyncExternalStore } from 'react'
 import { useLeaveWarning, useUnfinishedWork } from '@unisim/sdk'
 import { doc } from '../lib/doc'
@@ -12,7 +14,7 @@ export default function UnfinishedWork({ className }: { className: string }) {
   const t = useT()
   const version = useSyncExternalStore(doc.subscribe, doc.getVersion)
   useLeaveWarning(doc.unsaved)
-  const offer = useUnfinishedWork<UnfinishedPicture>({ app: 'painter', unsaved: doc.unsaved, version, snapshot: takeCopy })
+  const offer = useUnfinishedWork<UnfinishedPicture>({ app: 'painter', unsaved: doc.unsaved, version, snapshot: takeCopy, thisTab: true })
   if (!offer) return null
 
   const restore = async () => {
