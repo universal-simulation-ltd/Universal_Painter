@@ -17,11 +17,19 @@ that sends a picture anywhere.
 | Opening a PNG, JPEG or WebP | your browser's own decoder | [`src/lib/imageFiles.ts`](src/lib/imageFiles.ts) |
 | Opening an iPhone HEIC | your browser, via libheif compiled to WebAssembly (`heic-to`), loaded only when you open one | [`src/lib/imageFiles.ts`](src/lib/imageFiles.ts) |
 | Painting, selecting, undo | a canvas in the page | [`src/lib/doc.ts`](src/lib/doc.ts), [`src/lib/draw.ts`](src/lib/draw.ts), [`src/lib/pixels.ts`](src/lib/pixels.ts) |
+| Keeping a copy of a picture you haven't saved | this browser's own storage (IndexedDB), on this device | [`src/lib/unfinished.ts`](src/lib/unfinished.ts) |
 | Saving as PNG or JPEG | your browser's download | [`src/lib/actions.ts`](src/lib/actions.ts) |
 
 Nothing in that table is a network call. The picture lives in the tab you
-opened it in, and it is gone when you close it (the page asks first if you have
-unsaved changes). Copy and paste go through your own clipboard.
+opened it in, and the page asks before it closes if you have unsaved changes.
+Copy and paste go through your own clipboard.
+
+While a picture has changes you haven't saved, a copy of it is kept in this
+browser, so a crash or a closed tab doesn't lose it. Painter offers it back the
+next time it opens. The copy is deleted when you save the picture, close it or
+choose Discard, and one more than 30 days old is deleted unasked. Anyone who uses this browser
+could be offered it, so on a shared computer save or close your picture before
+you leave.
 
 ## What the app talks to a server for
 

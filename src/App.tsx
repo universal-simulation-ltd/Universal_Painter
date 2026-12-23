@@ -10,6 +10,7 @@ import ToolRow from './components/ToolRow'
 import OptionsRow from './components/OptionsRow'
 import ZoomControls from './components/ZoomControls'
 import Dialogs from './components/Dialogs'
+import UnfinishedWork from './components/UnfinishedWork'
 import { doc } from './lib/doc'
 import { closePicture, copySelection, cropToSelection, cutSelection, deleteSelection, deselect, openFiles, pasteFromEvent, redo, selectAll, showActual, showFit, startBlank, undo, zoomBy } from './lib/actions'
 import { CONTAINER, EDITOR_CONTAINER, REPO_URL } from './lib/layout'
@@ -87,15 +88,11 @@ export default function App() {
         usePaintStore.getState().setTool(tool)
       }
     }
-    // Leaving with unsaved work: the browser asks.
-    const onUnload = (e: BeforeUnloadEvent) => { if (doc.surface && doc.dirty) { e.preventDefault(); e.returnValue = '' } }
     window.addEventListener('paste', onPaste)
     window.addEventListener('keydown', onKey)
-    window.addEventListener('beforeunload', onUnload)
     return () => {
       window.removeEventListener('paste', onPaste)
       window.removeEventListener('keydown', onKey)
-      window.removeEventListener('beforeunload', onUnload)
     }
   }, [])
 
@@ -151,6 +148,7 @@ export default function App() {
       <div className={`${open ? EDITOR_CONTAINER : CONTAINER} empty:hidden`}>
         <UpdateNotice />
       </div>
+      <UnfinishedWork className={open ? EDITOR_CONTAINER : CONTAINER} />
 
       {open ? (
         <>

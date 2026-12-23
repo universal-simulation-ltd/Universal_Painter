@@ -57,7 +57,7 @@ export function showOpening() {
 
 // The opening view (Fit / 100%) is applied by the editor once it has measured
 // the space it has: on the first picture the editor is not mounted yet.
-function afterLoad() {
+export function afterLoad() {
   const s = store()
   s.setSelection(null)
   s.setDialog(null)
@@ -65,7 +65,7 @@ function afterLoad() {
 
 /** Leaving unsaved work behind asks first. */
 export function okToReplace(): boolean {
-  if (!doc.surface || !doc.dirty) return true
+  if (!doc.unsaved) return true
   return window.confirm(getT()('app.replace_unsaved'))
 }
 
@@ -290,10 +290,12 @@ export async function save(format: SaveFormat, stem = doc.stem) {
   if (doc.floating) { doc.settle(); store().setSelection(null) }
   try {
     const quality = useSettings.getState().smallerJpeg ? 0.75 : 0.92
+    const at = doc.version
     const blob = await encodePicture(doc.surface.canvas, format, quality)
     const name = saveName(stem, format)
     await saveBlob(blob, name)
-    doc.markSaved(stem)
+    // Painted on (or replaced) while the file was being made: that part is not saved.
+    if (doc.version === at) doc.markSaved(stem)
     store().notify(t('notices.saved', { name }))
   } catch (e) {
     store().notify(e instanceof Error ? e.message : t('errors.save_failed'), 'error')
@@ -302,7 +304,7 @@ export async function save(format: SaveFormat, stem = doc.stem) {
 
 /** Start again on a fresh blank canvas, asking first when there are unsaved changes. */
 export function closePicture(): boolean {
-  if (doc.surface && doc.dirty && !window.confirm(getT()('app.close_unsaved'))) return false
+  if (doc.unsaved && !window.confirm(getT()('app.close_unsaved'))) return false
   doc.close()
   store().setSelection(null)
   store().setDialog(null)

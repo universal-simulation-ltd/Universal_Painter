@@ -91,6 +91,12 @@ class PaintDoc {
     this.changed(false)
   }
 
+  /** A picture that was never saved, put back after a crash (lib/unfinished.ts). */
+  loadUnsaved(canvas: HTMLCanvasElement, stem: string) {
+    this.load(canvas, stem)
+    this.changed()
+  }
+
   blank(width: number, height: number, background: string | null, stem = 'picture') {
     const c = makeCanvas(width, height)
     if (background) {
@@ -179,6 +185,9 @@ class PaintDoc {
     this.history.push({ kind: 'patch', rect: r, data, items: before })
     this.changed()
   }
+
+  /** Work here that is saved nowhere: paint, or something still floating (it counts as `dirty` once put down). */
+  get unsaved() { return !!this.surface && (this.dirty || !!this.floating) }
 
   get isEditing() { return this.editing }
 

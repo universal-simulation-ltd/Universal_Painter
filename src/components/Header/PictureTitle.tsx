@@ -17,7 +17,7 @@ export default function PictureTitle() {
       <NameEditor />
       <span aria-hidden="true">·</span>
       <SizeEditor />
-      {doc.dirty && <span aria-hidden="true">•</span>}
+      {doc.unsaved && <span aria-hidden="true">•</span>}
     </span>
   )
 }
