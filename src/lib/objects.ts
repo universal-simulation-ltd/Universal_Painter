@@ -14,14 +14,14 @@
 // a paint edit changes any pixel of an object, it becomes plain paint (see
 // PaintDoc.commit). The same rule as Paint: a shape is movable until you paint
 // on it.
-import { drawLine, drawShape, drawText, fontFor, LINE_HEIGHT, type ShapeInk } from './draw'
+import { arrowHead, drawArrow, drawLine, drawShape, drawText, fontFor, LINE_HEIGHT, type ShapeInk } from './draw'
 import { makeCanvas } from './imageFiles'
 import type { Rect } from './pixels'
 
 export type Source =
   | { kind: 'shape'; tool: 'box' | 'ellipse'; ink: ShapeInk }
-  /** A line from one corner of `inner` to the opposite one. */
-  | { kind: 'line'; ink: ShapeInk; fromRight: boolean; fromBottom: boolean }
+  /** A line from one corner of `inner` to the opposite one; `arrow` puts a head where it ends. */
+  | { kind: 'line'; ink: ShapeInk; fromRight: boolean; fromBottom: boolean; arrow?: boolean }
   | { kind: 'text'; value: string; size: number; bold: boolean; colour: string }
   /** A paste, a QR code or lifted pixels: drawn from this original, so resizing never compounds. */
   | { kind: 'image'; canvas: HTMLCanvasElement }
@@ -50,7 +50,7 @@ export interface Item {
 export function padFor(source: Source): number {
   switch (source.kind) {
     case 'shape': return 3
-    case 'line': return Math.ceil(source.ink.width / 2) + 2
+    case 'line': return Math.ceil(source.arrow ? arrowHead(source.ink.width).half : source.ink.width / 2) + 2
     case 'text': return Math.ceil(source.size / 4) + 2
     case 'image': return 0
   }
@@ -161,7 +161,8 @@ function renderUpright(source: Source, inner: Rect): { canvas: HTMLCanvasElement
       const y0 = source.fromBottom ? local.y + local.height : local.y
       const x1 = source.fromRight ? local.x : local.x + local.width
       const y1 = source.fromBottom ? local.y : local.y + local.height
-      drawLine(ctx, x0, y0, x1, y1, source.ink)
+      if (source.arrow) drawArrow(ctx, x0, y0, x1, y1, source.ink)
+      else drawLine(ctx, x0, y0, x1, y1, source.ink)
       break
     }
     case 'text':

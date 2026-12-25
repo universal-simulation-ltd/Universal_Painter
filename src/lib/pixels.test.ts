@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { anchorOffset, brightnessContrast, clampRect, floodFill, greyscale, invert, parseHex, rectFromPoints, snap45, squareUp, toHex, unionRect } from './pixels'
+import { anchorOffset, brightnessContrast, clampRect, floodFill, greyscale, invert, parseHex, rectFromPoints, snap45, squareUp, toHex, unionRect, pixelate } from './pixels'
 
 /** A w × h picture, every pixel `rgba`. */
 function picture(w: number, h: number, rgba: [number, number, number, number]) {
@@ -125,5 +125,21 @@ describe('geometry', () => {
     expect(parseHex('#ff8000')).toEqual([255, 128, 0, 255])
     expect(parseHex('#fff')).toEqual([255, 255, 255, 255])
     expect(toHex(255, 128, 0)).toBe('#ff8000')
+  })
+})
+
+describe('pixelate', () => {
+  it('averages each block, inside the picture only, weighing by solidness', () => {
+    // 3 × 1: red, green, and a see-through blue that must add no colour.
+    const d = new Uint8ClampedArray([200, 0, 0, 255, 0, 100, 0, 255, 0, 0, 255, 0])
+    expect(pixelate(d, 3, 1, { x: -5, y: 0, width: 7, height: 9 }, 8)).toEqual({ x: 0, y: 0, width: 2, height: 1 })
+    expect([...d]).toEqual([100, 50, 0, 255, 100, 50, 0, 255, 0, 0, 255, 0])
+    pixelate(d, 3, 1, { x: 0, y: 0, width: 3, height: 1 }, 3)
+    expect([...d.slice(8)]).toEqual([100, 50, 0, 170])
+  })
+
+  it('does nothing off the picture', () => {
+    const d = new Uint8ClampedArray([1, 2, 3, 255])
+    expect(pixelate(d, 1, 1, { x: 4, y: 4, width: 2, height: 2 }, 8)).toBeNull()
   })
 })

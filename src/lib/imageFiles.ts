@@ -196,7 +196,14 @@ export function stemOf(name: string): string {
   return stem || 'picture'
 }
 
-export type SaveFormat = 'image/png' | 'image/jpeg'
+export type SaveFormat = 'image/png' | 'image/jpeg' | 'image/webp'
+
+const EXTENSION: Record<SaveFormat, string> = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' }
+
+/** Whether this browser writes WebP: one that cannot hands back a PNG instead. */
+export function canSaveWebp(): boolean {
+  return makeCanvas(1, 1).toDataURL('image/webp').startsWith('data:image/webp')
+}
 
 /**
  * Encode the picture. JPEG has no transparency, and an encoder writes a
@@ -217,7 +224,7 @@ export function encodePicture(source: HTMLCanvasElement, format: SaveFormat, qua
           canvas.width = 0
           canvas.height = 0
         }
-        if (blob) resolve(blob)
+        if (blob && blob.type === format) resolve(blob)
         else reject(new Error(getT()('errors.save_failed')))
       },
       format,
@@ -227,7 +234,7 @@ export function encodePicture(source: HTMLCanvasElement, format: SaveFormat, qua
 }
 
 export function saveName(stem: string, format: SaveFormat): string {
-  return `${stem}.${format === 'image/png' ? 'png' : 'jpg'}`
+  return `${stem}.${EXTENSION[format]}`
 }
 
 /** The first picture on the clipboard, or null. Needs a user gesture and permission. */

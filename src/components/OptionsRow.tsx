@@ -64,6 +64,14 @@ export default function OptionsRow() {
         {s.tool === 'eraser' && <Hint>{t('options.eraser_hint')}</Hint>}
       </>
     )
+  } else if (s.tool === 'blur') {
+    context = (
+      <label className="flex items-center gap-2">
+        <span className="text-xs font-medium text-slate-600 dark:text-slate-300">{t('options.blocks')}</span>
+        <input type="range" min={6} max={100} value={s.blockSize} onChange={(e) => s.setBlockSize(Number(e.target.value))} className="pt-range w-28 sm:w-36" aria-valuetext={`${s.blockSize} ${t('common.px')}`} />
+        <span className="w-12 text-xs tabular-nums text-slate-600 dark:text-slate-300">{s.blockSize} {t('common.px')}</span>
+      </label>
+    )
   } else if (s.tool === 'fill') {
     context = (
       <>

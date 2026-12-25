@@ -7,7 +7,7 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } 
 import { doc, turnedSize } from '../lib/doc'
 import { normalAngle } from '../lib/objects'
 import { cropToSelection, newBlank, save, showFit } from '../lib/actions'
-import { makeCanvas, MAX_PIXELS, stemOf, type SaveFormat } from '../lib/imageFiles'
+import { makeCanvas, MAX_PIXELS, stemOf, type SaveFormat, canSaveWebp } from '../lib/imageFiles'
 import { brightnessContrast } from '../lib/pixels'
 import { usePaintStore } from '../stores/paintStore'
 import { useT } from '../i18n'
@@ -467,6 +467,7 @@ function NewDialog({ onClose }: { onClose: () => void }) {
 function SaveDialog({ onClose }: { onClose: () => void }) {
   const t = useT()
   const [name, setName] = useState(doc.stem)
+  const [webp] = useState(canSaveWebp)
   const go = (format: SaveFormat) => { void save(format, stemOf(name.trim() || 'picture')); onClose() }
   return (
     <Sheet title={t('dialogs.save_title')} onClose={onClose} footer={<button type="button" className="u-btn u-btn--quiet" onClick={onClose}>{t('common.cancel')}</button>}>
@@ -474,7 +475,7 @@ function SaveDialog({ onClose }: { onClose: () => void }) {
         {t('dialogs.file_name')}
         <input type="text" value={name} onChange={(e) => setName(e.target.value)} className="pt-input" />
       </label>
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className={`mt-4 grid gap-2 ${webp ? 'grid-cols-3' : 'grid-cols-2'}`}>
         <button type="button" className="pt-choice" onClick={() => go('image/png')}>
           <span className="font-semibold">PNG</span>
           <span className="text-xs text-slate-500 dark:text-slate-400">{t('dialogs.png_hint')}</span>
@@ -483,6 +484,12 @@ function SaveDialog({ onClose }: { onClose: () => void }) {
           <span className="font-semibold">JPEG</span>
           <span className="text-xs text-slate-500 dark:text-slate-400">{t('dialogs.jpeg_hint')}</span>
         </button>
+        {webp && (
+          <button type="button" className="pt-choice" onClick={() => go('image/webp')}>
+            <span className="font-semibold">WebP</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">{t('dialogs.webp_hint')}</span>
+          </button>
+        )}
       </div>
       <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">{t('dialogs.save_local')}</p>
     </Sheet>

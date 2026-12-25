@@ -69,6 +69,15 @@ export function okToReplace(): boolean {
   return window.confirm(getT()('app.replace_unsaved'))
 }
 
+/** A picture opened with the installed app from the computer (Chrome, Edge). */
+export function watchLaunchedFiles() {
+  const queue = (window as unknown as { launchQueue?: { setConsumer(fn: (p: { files?: { getFile(): Promise<File> }[] }) => void): void } }).launchQueue
+  queue?.setConsumer(({ files }) => {
+    const handle = files?.[0]
+    if (handle) void handle.getFile().then((file) => { if (okToReplace()) return openAsNew(file) })
+  })
+}
+
 export async function openFiles(files: File[]) {
   const t = getT()
   const file = files.find(looksLikeImage)

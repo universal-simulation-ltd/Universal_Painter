@@ -34,6 +34,21 @@ export default defineConfig(({ mode }) => {
           background_color: '#f1f5f9',
           display: 'standalone',
           start_url: BASE_PATH,
+          // Installed, Painter is offered under "Open with" for pictures; an
+          // open window is reused (and asks first), never reloaded over work.
+          file_handlers: [
+            {
+              action: BASE_PATH,
+              accept: {
+                'image/png': ['.png'],
+                'image/jpeg': ['.jpg', '.jpeg'],
+                'image/webp': ['.webp'],
+                'image/heic': ['.heic'],
+                'image/heif': ['.heif'],
+              },
+            },
+          ],
+          launch_handler: { client_mode: 'focus-existing' },
           scope: BASE_PATH,
           icons: [
             { src: 'favicon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },

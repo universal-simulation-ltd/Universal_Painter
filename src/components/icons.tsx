@@ -17,6 +17,8 @@ export const TOOL_ICONS: Record<Tool, ReactNode> = {
   eraser: <Svg><path d="M8.5 19.5l-4-4a1.8 1.8 0 0 1 0-2.6l8.4-8.4a1.8 1.8 0 0 1 2.6 0l4 4a1.8 1.8 0 0 1 0 2.6l-7.9 7.9" /><path d="M8.5 19.5H20" /><path d="M9 10l5.5 5.5" /></Svg>,
   fill: <Svg><path d="M11 3.5l7.5 7.5-6.8 6.8a1.6 1.6 0 0 1-2.3 0l-5.2-5.2a1.6 1.6 0 0 1 0-2.3z" /><path d="M4.4 11h13.9" /><path d="M20 14.5s1.6 2 1.6 3.1a1.6 1.6 0 0 1-3.2 0c0-1.1 1.6-3.1 1.6-3.1z" /></Svg>,
   line: <Svg><path d="M5 19L19 5" /><circle cx="5" cy="19" r="1.4" fill="currentColor" /><circle cx="19" cy="5" r="1.4" fill="currentColor" /></Svg>,
+  arrow: <Svg><path d="M5 19L18 6" /><path d="M9 5h10v10" /></Svg>,
+  blur: <Svg><rect x="4" y="4" width="16" height="16" rx="1.5" /><path d="M4 4h5.3v5.3H4zM14.7 4H20v5.3h-5.3zM9.3 9.3h5.4v5.4H9.3zM4 14.7h5.3V20H4zM14.7 14.7H20V20h-5.3z" fill="currentColor" /></Svg>,
   box: <Svg><rect x="4" y="6" width="16" height="12" rx="1" /></Svg>,
   ellipse: <Svg><ellipse cx="12" cy="12" rx="8.5" ry="6.5" /></Svg>,
   text: <Svg><path d="M5 6.5V5h14v1.5" /><path d="M12 5v14" /><path d="M9 19h6" /></Svg>,

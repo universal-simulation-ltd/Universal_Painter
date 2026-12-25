@@ -173,3 +173,37 @@ export function squareUp(ax: number, ay: number, bx: number, by: number): { x: n
   const side = Math.max(Math.abs(bx - ax), Math.abs(by - ay))
   return { x: ax + Math.sign(bx - ax || 1) * side, y: ay + Math.sign(by - ay || 1) * side }
 }
+
+/**
+ * Mosaic the part of `rect` inside the picture: each block × block square
+ * becomes its own average, so what was there cannot be read back. Colour is
+ * averaged by how solid each pixel is, so see-through ones add none. Returns
+ * what changed, or null.
+ */
+export function pixelate(data: Uint8ClampedArray, width: number, height: number, rect: Rect, block: number): Rect | null {
+  const x0 = Math.max(0, Math.floor(rect.x)), y0 = Math.max(0, Math.floor(rect.y))
+  const x1 = Math.min(width, Math.ceil(rect.x + rect.width)), y1 = Math.min(height, Math.ceil(rect.y + rect.height))
+  if (x1 <= x0 || y1 <= y0) return null
+  const side = Math.max(2, Math.round(block))
+  for (let by = y0; by < y1; by += side) {
+    for (let bx = x0; bx < x1; bx += side) {
+      const ex = Math.min(x1, bx + side), ey = Math.min(y1, by + side)
+      let r = 0, g = 0, b = 0, a = 0
+      for (let y = by; y < ey; y++) {
+        for (let i = (y * width + bx) * 4, end = (y * width + ex) * 4; i < end; i += 4) {
+          const al = data[i + 3]
+          r += data[i] * al
+          g += data[i + 1] * al
+          b += data[i + 2] * al
+          a += al
+        }
+      }
+      const n = (ex - bx) * (ey - by)
+      const colour = a ? [r / a, g / a, b / a, a / n] : [0, 0, 0, 0]
+      for (let y = by; y < ey; y++) {
+        for (let i = (y * width + bx) * 4, end = (y * width + ex) * 4; i < end; i += 4) data.set(colour.map(Math.round), i)
+      }
+    }
+  }
+  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 }
+}

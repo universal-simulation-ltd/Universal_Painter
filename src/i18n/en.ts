@@ -47,8 +47,10 @@ const tools = {
   pencil: 'Pencil',
   brush: 'Brush',
   eraser: 'Eraser',
+  blur: 'Blur',
   fill: 'Fill',
   line: 'Line',
+  arrow: 'Arrow',
   box: 'Box',
   ellipse: 'Ellipse',
   text: 'Text',
@@ -58,8 +60,10 @@ const tools = {
   pencil_tip: 'Pencil: hard-edged lines, exact to the pixel',
   brush_tip: 'Brush: soft, round strokes that follow pen pressure',
   eraser_tip: 'Eraser: rubs out to see-through',
+  blur_tip: 'Blur: drag over a face, a number plate or anything private',
   fill_tip: 'Fill: floods an area with the first colour',
   line_tip: 'Line: drag from end to end (Shift snaps to 45°)',
+  arrow_tip: 'Arrow: drag from the tail to the tip (Shift snaps to 45°)',
   box_tip: 'Box: drag corner to corner (Shift makes a square)',
   ellipse_tip: 'Ellipse: drag across it (Shift makes a circle)',
   text_tip: 'Text: tap where it should start, then type',
@@ -82,6 +86,7 @@ const options = {
   style_fill: 'Filled',
   style_both: 'Outline and fill',
   spread: 'Spread',
+  blocks: 'Block size',
   spread_tip: 'How different a colour can be and still be filled',
   text_size: 'Text size',
   bold: 'Bold',
@@ -167,6 +172,7 @@ const dialogs = {
   file_name: 'File name',
   png_hint: 'Sharp edges, keeps see-through areas',
   jpeg_hint: 'Smaller files, best for photos',
+  webp_hint: 'Smaller files, keeps see-through areas',
   save_local: 'Saved straight to this device. Nothing is uploaded.',
 }
 
@@ -176,6 +182,7 @@ const menu = {
   open: 'Open a picture…',
   save_png: 'Save as PNG',
   save_jpeg: 'Save as JPEG',
+  save_webp: 'Save as WebP',
 }
 
 const tune = {

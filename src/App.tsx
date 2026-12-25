@@ -12,7 +12,7 @@ import ZoomControls from './components/ZoomControls'
 import Dialogs from './components/Dialogs'
 import UnfinishedWork from './components/UnfinishedWork'
 import { doc } from './lib/doc'
-import { closePicture, copySelection, cropToSelection, cutSelection, deleteSelection, deselect, openFiles, pasteFromEvent, redo, selectAll, showActual, showFit, startBlank, undo, zoomBy } from './lib/actions'
+import { closePicture, copySelection, cropToSelection, cutSelection, deleteSelection, deselect, openFiles, pasteFromEvent, redo, selectAll, showActual, showFit, startBlank, undo, zoomBy, watchLaunchedFiles } from './lib/actions'
 import { CONTAINER, EDITOR_CONTAINER, REPO_URL } from './lib/layout'
 import { usePaintStore, type Tool } from './stores/paintStore'
 import { useSettings } from './stores/settingsStore'
@@ -31,7 +31,7 @@ const ABOUT: AboutAppConfig = {
 }
 
 const KEY_TOOLS: Record<string, Tool> = {
-  p: 'pencil', b: 'brush', e: 'eraser', f: 'fill', g: 'fill', l: 'line', r: 'box', o: 'ellipse', t: 'text', i: 'picker', s: 'select', m: 'select', h: 'hand',
+  p: 'pencil', b: 'brush', e: 'eraser', f: 'fill', g: 'fill', l: 'line', a: 'arrow', u: 'blur', r: 'box', o: 'ellipse', t: 'text', i: 'picker', s: 'select', m: 'select', h: 'hand',
 }
 
 export default function App() {
@@ -52,6 +52,7 @@ export default function App() {
   // page (James, 2026-10-30). Open, paste and drop all work from there, and
   // a picture opened onto the untouched canvas replaces it.
   useEffect(() => { if (!doc.surface) startBlank() }, [open])
+  useEffect(() => watchLaunchedFiles(), [])
 
   // A picture dropped anywhere on the open editor is pasted in, as Paint does.
   // The start page has its own page-wide zone (the drop circle).

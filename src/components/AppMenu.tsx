@@ -5,6 +5,7 @@ import { useContext, useSyncExternalStore } from 'react'
 import { DefaultViewSelect, MENU, PreferencesThemeContext, type MenuTheme } from '@unisim/sdk'
 import { doc } from '../lib/doc'
 import { okToReplace, OPENS_AT_ROW, openAsNew, save, type OpensAt } from '../lib/actions'
+import { canSaveWebp } from '../lib/imageFiles'
 import { usePaintStore } from '../stores/paintStore'
 import { useSettings, type Settings } from '../stores/settingsStore'
 import { useThemeStore } from '../stores/themeStore'
@@ -36,6 +37,7 @@ export default function AppMenu() {
       <MenuRow theme={theme} icon="📂" label={t('menu.open')} onClick={() => { if (!open || okToReplace()) pickFile() }} />
       <MenuRow theme={theme} icon="💾" label={t('menu.save_png')} disabled={!open} onClick={() => void save('image/png')} />
       <MenuRow theme={theme} icon="🖼" label={t('menu.save_jpeg')} disabled={!open} onClick={() => void save('image/jpeg')} />
+      {canSaveWebp() && <MenuRow theme={theme} icon="🌐" label={t('menu.save_webp')} disabled={!open} onClick={() => void save('image/webp')} />}
     </>
   )
 }

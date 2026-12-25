@@ -76,6 +76,33 @@ export function drawLine(ctx: CanvasRenderingContext2D, x0: number, y0: number, 
   return pad(Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0), ink.width)
 }
 
+/** An arrow head's length and half width for a line this thick. */
+export function arrowHead(width: number): { length: number; half: number } {
+  return { length: Math.max(24, width * 5), half: Math.max(12, width * 2.5) }
+}
+
+/** A line with a filled head at (x1, y1). A short drag keeps the head inside its own length. */
+export function drawArrow(ctx: CanvasRenderingContext2D, x0: number, y0: number, x1: number, y1: number, ink: ShapeInk): Rect {
+  const dx = x1 - x0, dy = y1 - y0
+  const dist = Math.hypot(dx, dy)
+  const head = arrowHead(ink.width)
+  const length = Math.min(head.length, dist)
+  const half = head.half * (length / head.length)
+  const ux = dist ? dx / dist : 1, uy = dist ? dy / dist : 0
+  const bx = x1 - ux * length, by = y1 - uy * length
+  if (dist > length) drawLine(ctx, x0, y0, bx, by, ink)
+  ctx.save()
+  ctx.fillStyle = ink.primary
+  ctx.beginPath()
+  ctx.moveTo(x1, y1)
+  ctx.lineTo(bx - uy * half, by + ux * half)
+  ctx.lineTo(bx + uy * half, by - ux * half)
+  ctx.closePath()
+  ctx.fill()
+  ctx.restore()
+  return pad(Math.min(x0, x1), Math.min(y0, y1), Math.abs(dx), Math.abs(dy), head.half * 2 + ink.width)
+}
+
 /** A box or an ellipse inside `r`. Outline in the first colour; fill in the second when outlined, else the first. */
 export function drawShape(ctx: CanvasRenderingContext2D, kind: 'box' | 'ellipse', r: Rect, ink: ShapeInk): Rect {
   const w = ink.width

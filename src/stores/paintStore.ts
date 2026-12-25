@@ -5,8 +5,10 @@ export type Tool =
   | 'pencil'
   | 'brush'
   | 'eraser'
+  | 'blur'
   | 'fill'
   | 'line'
+  | 'arrow'
   | 'box'
   | 'ellipse'
   | 'text'
@@ -14,7 +16,7 @@ export type Tool =
   | 'select'
   | 'hand'
 
-export const TOOLS: Tool[] = ['pencil', 'brush', 'eraser', 'fill', 'line', 'box', 'ellipse', 'text', 'picker', 'select', 'hand']
+export const TOOLS: Tool[] = ['pencil', 'brush', 'eraser', 'blur', 'fill', 'line', 'arrow', 'box', 'ellipse', 'text', 'picker', 'select', 'hand']
 
 /** Outline only, filled only, or an outline in the first colour round a fill in the second. */
 export type ShapeStyle = 'outline' | 'fill' | 'both'
@@ -34,6 +36,8 @@ interface PaintState {
   tolerance: number
   fontSize: number
   bold: boolean
+  /** Blur tool: the side of each mosaic block, in picture pixels. */
+  blockSize: number
   /** The rectangle drawn with the select tool, in picture pixels. */
   selection: Rect | null
   zoom: number
@@ -52,6 +56,7 @@ interface PaintState {
   setTolerance: (n: number) => void
   setFontSize: (n: number) => void
   setBold: (b: boolean) => void
+  setBlockSize: (n: number) => void
   setSelection: (r: Rect | null) => void
   setView: (zoom: number, panX: number, panY: number) => void
   setDialog: (d: Dialog) => void
@@ -70,6 +75,7 @@ const TOOL_DEFAULTS = {
   tolerance: 20,
   fontSize: 32,
   bold: false,
+  blockSize: 24,
 }
 
 export const usePaintStore = create<PaintState>((set) => ({
@@ -90,6 +96,7 @@ export const usePaintStore = create<PaintState>((set) => ({
   setTolerance: (tolerance) => set({ tolerance }),
   setFontSize: (fontSize) => set({ fontSize }),
   setBold: (bold) => set({ bold }),
+  setBlockSize: (blockSize) => set({ blockSize }),
   setSelection: (selection) => set({ selection }),
   setView: (zoom, panX, panY) => set({ zoom, panX, panY }),
   setDialog: (dialog) => set({ dialog }),
@@ -100,6 +107,6 @@ export const usePaintStore = create<PaintState>((set) => ({
 /** Which size slider a tool uses, or null for tools without one. */
 export function sizeKey(tool: Tool): keyof PaintState['sizes'] | null {
   if (tool === 'pencil' || tool === 'brush' || tool === 'eraser') return tool
-  if (tool === 'line' || tool === 'box' || tool === 'ellipse') return 'shape'
+  if (tool === 'line' || tool === 'arrow' || tool === 'box' || tool === 'ellipse') return 'shape'
   return null
 }

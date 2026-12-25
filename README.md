@@ -30,6 +30,8 @@ Live at **[opensource.unisim.co.uk/painter](https://opensource.unisim.co.uk/pain
   brush, eraser or fill becomes paint, as in Paint. Undo keeps them movable.
 - **QR codes:** type a link and a QR code lands on the canvas like a paste,
   drawn by the suite's shared `@unisim/qr` (as in Universal QR and PDF).
+- **Arrows and blur:** an arrow is a movable object like a line; Blur turns the
+  area you drag over into a mosaic (faces, number plates), as one undo step.
 - **The whole picture:** resize it (by percentage or pixels), change the canvas
   size (with an anchor), rotate left/right/180° or **freely** (drag a round
   arrow or type an angle; the canvas grows to keep the corners), flip, and a few one-tap photo
@@ -41,10 +43,12 @@ Live at **[opensource.unisim.co.uk/painter](https://opensource.unisim.co.uk/pain
   the middle button, the Move tool, and the zoom buttons. One finger draws;
   an Apple Pencil draws with pressure. Tick *Only a pen draws* in Tune this app
   and fingers only move and zoom.
-- **Files:** opens PNG, JPEG, WebP and HEIC (iPhone photos); saves PNG or JPEG.
+- **Files:** opens PNG, JPEG, WebP and HEIC (iPhone photos); saves PNG, JPEG or,
+  where the browser can write it, WebP. Installed, it is offered under "Open with"
+  for pictures.
   A JPEG has no transparency, so see-through areas save as white.
 
-Keyboard: `P` pencil, `B` brush, `E` eraser, `F` fill, `L` line, `R` box,
+Keyboard: `P` pencil, `B` brush, `E` eraser, `U` blur, `F` fill, `L` line, `A` arrow, `R` box,
 `O` ellipse, `T` text, `I` picker, `S` select, `H` move; Ctrl/⌘ + Z / Shift + Z
 undo and redo, Ctrl/⌘ + C / X / V / A, Delete, Esc, Ctrl/⌘ + S save,
 Ctrl/⌘ + 0 fit, Ctrl/⌘ + 1 actual size.

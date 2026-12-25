@@ -8,9 +8,9 @@
 // lifts — one undo step per gesture.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { doc, type Floating } from '../lib/doc'
-import { brushLine, drawLine, drawShape, fontFor, LINE_HEIGHT, pencilLine, type ShapeInk } from '../lib/draw'
+import { brushLine, drawArrow, drawLine, drawShape, fontFor, LINE_HEIGHT, pencilLine, type ShapeInk } from '../lib/draw'
 import { contains, frameOf, normalAngle, resizedTurned, textInner, turnedCorners, turnPoint, type Source } from '../lib/objects'
-import { floodFill, parseHex, rectFromPoints, snap45, squareUp, toHex, unionRect, type Rect } from '../lib/pixels'
+import { floodFill, parseHex, pixelate, rectFromPoints, snap45, squareUp, toHex, unionRect, type Rect } from '../lib/pixels'
 import { showOpening, turnFloating, viewport, zoomBy } from '../lib/actions'
 import { usePaintStore, type Tool } from '../stores/paintStore'
 import { useSettings } from '../stores/settingsStore'
@@ -23,6 +23,8 @@ type Gesture =
   | { kind: 'paint'; id: number; tool: 'pencil' | 'brush' | 'eraser'; last: Pt; colour: string; dirty: Rect | null }
   | { kind: 'shape'; id: number; tool: ShapeTool; start: Pt; end: Pt; ink: ShapeInk; swapped: boolean; shown: Rect | null }
   | { kind: 'select'; id: number; start: Pt }
+  /** The area to mosaic, mosaicked when the pointer lifts. */
+  | { kind: 'blur'; id: number; start: Pt; end: Pt; shown: Rect | null }
   | { kind: 'move'; id: number; grab: Pt; origin: Pt }
   /** A corner handle of the selected object: 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left. */
   | { kind: 'resize'; id: number; corner: number; source: Source; inner: Rect; angle: number }
@@ -33,7 +35,7 @@ type Gesture =
 
 interface TextBox { id: number; x: number; y: number; value: string }
 
-type ShapeTool = 'line' | 'box' | 'ellipse'
+type ShapeTool = 'line' | 'arrow' | 'box' | 'ellipse'
 
 /**
  * The shape just drawn, while nothing else has happened (`version` is the
@@ -46,12 +48,14 @@ interface LastShape { tool: ShapeTool; version: number }
 /** The object a finished shape gesture leaves: whole pixels, Shift's square or 45° applied. */
 function shapeObject(g: Extract<Gesture, { kind: 'shape' }>, shift: boolean): { source: Source; inner: Rect } {
   const a = { x: Math.round(g.start.x), y: Math.round(g.start.y) }
-  const raw = g.tool === 'line'
+  const raw = g.tool === 'line' || g.tool === 'arrow'
     ? (shift ? snap45(g.start.x, g.start.y, g.end.x, g.end.y) : g.end)
     : (shift ? squareUp(g.start.x, g.start.y, g.end.x, g.end.y) : g.end)
   const b = { x: Math.round(raw.x), y: Math.round(raw.y) }
   const inner = rectFromPoints(a.x, a.y, b.x, b.y)
-  if (g.tool === 'line') return { source: { kind: 'line', ink: g.ink, fromRight: a.x > b.x, fromBottom: a.y > b.y }, inner }
+  if (g.tool === 'line' || g.tool === 'arrow') {
+    return { source: { kind: 'line', ink: g.ink, fromRight: a.x > b.x, fromBottom: a.y > b.y, arrow: g.tool === 'arrow' }, inner }
+  }
   return { source: { kind: 'shape', tool: g.tool, ink: g.ink }, inner }
 }
 
@@ -102,11 +106,21 @@ function inkFor(s: ReturnType<typeof usePaintStore.getState>, tool: ShapeTool, s
     primary: swapped ? s.secondary : s.primary,
     secondary: swapped ? s.primary : s.secondary,
     width: s.sizes.shape,
-    style: tool === 'line' ? 'outline' : s.shapeStyle,
+    style: tool === 'line' || tool === 'arrow' ? 'outline' : s.shapeStyle,
   }
 }
 
-const DRAW_TOOLS: Tool[] = ['pencil', 'brush', 'eraser', 'fill', 'line', 'box', 'ellipse', 'text', 'picker', 'select']
+/** Mosaic `rect` of the picture as one undo step. */
+function blurArea(rect: Rect) {
+  const { canvas, ctx } = doc.surface!
+  doc.begin()
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height)
+  const r = pixelate(img.data, img.width, img.height, rect, usePaintStore.getState().blockSize)
+  if (r) ctx.putImageData(img, 0, 0, r.x, r.y, r.width, r.height)
+  doc.commit(r)
+}
+
+const DRAW_TOOLS: Tool[] = ['pencil', 'brush', 'eraser', 'blur', 'fill', 'line', 'arrow', 'box', 'ellipse', 'text', 'picker', 'select']
 
 export default function Editor() {
   const t = useT()
@@ -229,9 +243,9 @@ export default function Editor() {
     p.getContext('2d')!.clearRect(r.x, r.y, r.width, r.height)
   }
   const drawShapeTo = (ctx: CanvasRenderingContext2D, g: Extract<Gesture, { kind: 'shape' }>, shift: boolean): Rect => {
-    if (g.tool === 'line') {
+    if (g.tool === 'line' || g.tool === 'arrow') {
       const end = shift ? snap45(g.start.x, g.start.y, g.end.x, g.end.y) : g.end
-      return drawLine(ctx, g.start.x, g.start.y, end.x, end.y, g.ink)
+      return (g.tool === 'arrow' ? drawArrow : drawLine)(ctx, g.start.x, g.start.y, end.x, end.y, g.ink)
     }
     const end = shift ? squareUp(g.start.x, g.start.y, g.end.x, g.end.y) : g.end
     return drawShape(ctx, g.tool, rectFromPoints(g.start.x, g.start.y, end.x, end.y), g.ink)
@@ -313,7 +327,7 @@ export default function Editor() {
     const g = gesture.current
     if (!g) return
     if (g.kind === 'paint') doc.cancel()
-    if (g.kind === 'shape') clearPreview(g.shown)
+    if (g.kind === 'shape' || g.kind === 'blur') clearPreview(g.shown)
     gesture.current = null
   }
 
@@ -363,7 +377,12 @@ export default function Editor() {
         gesture.current = { kind: 'paint', id: e.pointerId, tool: s.tool, last: p, colour, dirty: r }
         return
       }
+      case 'blur': {
+        gesture.current = { kind: 'blur', id: e.pointerId, start: p, end: p, shown: null }
+        return
+      }
       case 'line':
+      case 'arrow':
       case 'box':
       case 'ellipse': {
         const ink = inkFor(s, s.tool, secondary)
@@ -487,6 +506,25 @@ export default function Editor() {
       g.shown = drawShapeTo(prev, g, e.shiftKey)
       return
     }
+    if (g.kind === 'blur') {
+      g.end = p
+      const prev = previewRef.current?.getContext('2d')
+      if (!prev) return
+      clearPreview(g.shown)
+      const r = rectFromPoints(g.start.x, g.start.y, p.x, p.y)
+      // A dashed outline, a screen pixel or two thick at any zoom: white under dark.
+      const line = 1.5 / usePaintStore.getState().zoom
+      prev.save()
+      prev.lineWidth = line
+      prev.strokeStyle = '#ffffff'
+      prev.strokeRect(r.x, r.y, r.width, r.height)
+      prev.setLineDash([line * 4, line * 3])
+      prev.strokeStyle = '#0f172a'
+      prev.strokeRect(r.x, r.y, r.width, r.height)
+      prev.restore()
+      g.shown = { x: r.x - line * 2, y: r.y - line * 2, width: r.width + line * 4, height: r.height + line * 4 }
+      return
+    }
     if (g.kind === 'select') {
       const r = rectFromPoints(Math.round(g.start.x), Math.round(g.start.y), Math.round(p.x), Math.round(p.y))
       const x0 = Math.max(0, r.x), y0 = Math.max(0, r.y)
@@ -563,6 +601,10 @@ export default function Editor() {
     if (!doc.surface) return
     if (g.kind === 'paint') {
       doc.commit(g.dirty)
+    } else if (g.kind === 'blur') {
+      clearPreview(g.shown)
+      if (g.start.x === g.end.x || g.start.y === g.end.y) return
+      blurArea(rectFromPoints(g.start.x, g.start.y, g.end.x, g.end.y))
     } else if (g.kind === 'shape') {
       clearPreview(g.shown)
       if (g.start.x === g.end.x && g.start.y === g.end.y) return
