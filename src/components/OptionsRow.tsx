@@ -8,7 +8,7 @@ import { useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { doc } from '../lib/doc'
 import { copySelection, cropToSelection, cutSelection, deleteSelection, deselect, flipFloating, pasteFromButton, selectAll, turnFloating } from '../lib/actions'
 import { normalAngle } from '../lib/objects'
-import { sizeKey, usePaintStore, type ShapeStyle, type Tool } from '../stores/paintStore'
+import { autoBlock, sizeKey, usePaintStore, type ShapeStyle, type Tool } from '../stores/paintStore'
 import { useT } from '../i18n'
 import { CopyIcon, CropIcon, CutIcon, FlipHIcon, FlipVIcon, PasteIcon, TrashIcon, TurnIcon } from './icons'
 
@@ -65,12 +65,17 @@ export default function OptionsRow() {
       </>
     )
   } else if (s.tool === 'blur') {
+    const auto = autoBlock(doc.width, doc.height)
+    const block = s.blockSize ?? auto
     context = (
+      <>
       <label className="flex items-center gap-2">
         <span className="text-xs font-medium text-slate-600 dark:text-slate-300">{t('options.blocks')}</span>
-        <input type="range" min={6} max={100} value={s.blockSize} onChange={(e) => s.setBlockSize(Number(e.target.value))} className="pt-range w-28 sm:w-36" aria-valuetext={`${s.blockSize} ${t('common.px')}`} />
-        <span className="w-12 text-xs tabular-nums text-slate-600 dark:text-slate-300">{s.blockSize} {t('common.px')}</span>
+        <input type="range" min={6} max={Math.max(100, auto * 2)} value={block} onChange={(e) => s.setBlockSize(Number(e.target.value))} className="pt-range w-28 sm:w-36" aria-valuetext={`${block} ${t('common.px')}`} />
+        <span className="w-12 text-xs tabular-nums text-slate-600 dark:text-slate-300">{block} {t('common.px')}</span>
       </label>
+      <Hint>{t('options.blur_hint')}</Hint>
+      </>
     )
   } else if (s.tool === 'fill') {
     context = (

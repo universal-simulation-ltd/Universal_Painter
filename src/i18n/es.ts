@@ -57,7 +57,7 @@ export const es: Draft = {
     pencil_tip: 'Lápiz: líneas nítidas, exactas al píxel',
     brush_tip: 'Pincel: trazos suaves y redondos que siguen la presión del lápiz',
     eraser_tip: 'Goma: borra hasta dejarlo transparente',
-    blur_tip: 'Difuminar: arrastra sobre una cara, una matrícula o algo privado',
+    blur_tip: 'Difuminar: arrastra sobre una parte de la imagen para convertirla en bloques grandes',
     fill_tip: 'Rellenar: inunda una zona con el primer color',
     line_tip: 'Línea: arrastra de un extremo a otro (Mayús ajusta a 45°)',
     arrow_tip: 'Flecha: arrastra de la cola a la punta (Mayús ajusta a 45°)',
@@ -111,6 +111,7 @@ export const es: Draft = {
     paste: 'Pegar',
     hand_hint: 'Arrastra para recorrer; pellizca o Ctrl + rueda para hacer zoom',
     eraser_hint: 'Borra hasta dejarlo transparente. Un JPEG guarda lo transparente como blanco.',
+    blur_hint: 'A veces un difuminado se puede revertir. Para ocultar algo privado, tápalo con un Rectángulo en modo Relleno.',
     fill_hint: 'Toca una zona para rellenarla con el primer color',
   },
   zoom: {

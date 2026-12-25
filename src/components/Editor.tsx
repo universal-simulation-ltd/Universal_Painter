@@ -12,7 +12,7 @@ import { brushLine, drawArrow, drawLine, drawShape, fontFor, LINE_HEIGHT, pencil
 import { contains, frameOf, normalAngle, resizedTurned, textInner, turnedCorners, turnPoint, type Source } from '../lib/objects'
 import { floodFill, parseHex, pixelate, rectFromPoints, snap45, squareUp, toHex, unionRect, type Rect } from '../lib/pixels'
 import { showOpening, turnFloating, viewport, zoomBy } from '../lib/actions'
-import { usePaintStore, type Tool } from '../stores/paintStore'
+import { autoBlock, usePaintStore, type Tool } from '../stores/paintStore'
 import { useSettings } from '../stores/settingsStore'
 import { useT } from '../i18n'
 import { TurnIcon } from './icons'
@@ -112,10 +112,13 @@ function inkFor(s: ReturnType<typeof usePaintStore.getState>, tool: ShapeTool, s
 
 /** Mosaic `rect` of the picture as one undo step. */
 function blurArea(rect: Rect) {
+  // Anything picked up or just pasted goes down first, so it is blurred too.
+  if (doc.floating) { doc.settle(); usePaintStore.getState().setSelection(null) }
   const { canvas, ctx } = doc.surface!
+  const block = usePaintStore.getState().blockSize ?? autoBlock(canvas.width, canvas.height)
   doc.begin()
   const img = ctx.getImageData(0, 0, canvas.width, canvas.height)
-  const r = pixelate(img.data, img.width, img.height, rect, usePaintStore.getState().blockSize)
+  const r = pixelate(img.data, img.width, img.height, rect, block)
   if (r) ctx.putImageData(img, 0, 0, r.x, r.y, r.width, r.height)
   doc.commit(r)
 }

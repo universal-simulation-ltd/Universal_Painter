@@ -60,7 +60,7 @@ const tools = {
   pencil_tip: 'Pencil: hard-edged lines, exact to the pixel',
   brush_tip: 'Brush: soft, round strokes that follow pen pressure',
   eraser_tip: 'Eraser: rubs out to see-through',
-  blur_tip: 'Blur: drag over a face, a number plate or anything private',
+  blur_tip: 'Blur: drag over part of the picture to turn it into large blocks',
   fill_tip: 'Fill: floods an area with the first colour',
   line_tip: 'Line: drag from end to end (Shift snaps to 45°)',
   arrow_tip: 'Arrow: drag from the tail to the tip (Shift snaps to 45°)',
@@ -115,6 +115,7 @@ const options = {
   paste: 'Paste',
   hand_hint: 'Drag to look around; pinch or Ctrl + scroll to zoom',
   eraser_hint: 'Rubs out to see-through. A JPEG saves see-through as white.',
+  blur_hint: 'Blur can sometimes be worked back. To hide something private, cover it with a Box set to Filled.',
   fill_hint: 'Tap an area to fill it with the first colour',
 }
 

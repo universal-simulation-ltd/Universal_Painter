@@ -31,7 +31,10 @@ Live at **[opensource.unisim.co.uk/painter](https://opensource.unisim.co.uk/pain
 - **QR codes:** type a link and a QR code lands on the canvas like a paste,
   drawn by the suite's shared `@unisim/qr` (as in Universal QR and PDF).
 - **Arrows and blur:** an arrow is a movable object like a line; Blur turns the
-  area you drag over into a mosaic (faces, number plates), as one undo step.
+  area you drag over into large blocks, as one undo step. A blur can sometimes be
+  worked back, so to hide something private cover it with a filled box. A saved
+  copy is flat and holds only what you see; the pixels underneath stay in the
+  tab's undo history until another picture is opened or the tab is closed.
 - **The whole picture:** resize it (by percentage or pixels), change the canvas
   size (with an anchor), rotate left/right/180° or **freely** (drag a round
   arrow or type an angle; the canvas grows to keep the corners), flip, and a few one-tap photo

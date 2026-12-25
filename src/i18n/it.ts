@@ -57,7 +57,7 @@ export const it: Draft = {
     pencil_tip: 'Matita: linee nette, precise al pixel',
     brush_tip: 'Pennello: tratti morbidi e tondi che seguono la pressione della penna',
     eraser_tip: 'Gomma: cancella fino al trasparente',
-    blur_tip: 'Sfoca: trascina su un volto, una targa o qualcosa di privato',
+    blur_tip: 'Sfoca: trascina su una parte dell’immagine per trasformarla in grandi blocchi',
     fill_tip: 'Riempi: inonda un’area con il primo colore',
     line_tip: 'Linea: trascina da un capo all’altro (Maiusc blocca a 45°)',
     arrow_tip: 'Freccia: trascina dalla coda alla punta (Maiusc aggancia a 45°)',
@@ -111,6 +111,7 @@ export const it: Draft = {
     paste: 'Incolla',
     hand_hint: 'Trascina per muoverti; pizzica o Ctrl + rotellina per lo zoom',
     eraser_hint: 'Cancella fino al trasparente. Un JPEG salva il trasparente come bianco.',
+    blur_hint: 'A volte la sfocatura si può invertire. Per nascondere qualcosa di privato, coprilo con un Rettangolo in modalità Piena.',
     fill_hint: 'Tocca un’area per riempirla con il primo colore',
   },
   zoom: {

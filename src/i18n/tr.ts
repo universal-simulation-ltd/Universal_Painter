@@ -57,7 +57,7 @@ export const tr: Draft = {
     pencil_tip: 'Kalem: keskin kenarlı, piksel hassasiyetinde çizgiler',
     brush_tip: 'Fırça: kalem basıncını izleyen yumuşak, yuvarlak darbeler',
     eraser_tip: 'Silgi: saydam olana kadar siler',
-    blur_tip: 'Bulanıklaştır: yüz, plaka ya da özel bir şeyin üzerinde sürükleyin',
+    blur_tip: 'Bulanıklaştır: resmin bir bölümünü büyük bloklara çevirmek için üzerinde sürükleyin',
     fill_tip: 'Doldur: bir alanı birinci renkle doldurur',
     line_tip: 'Çizgi: uçtan uca sürükleyin (Shift 45°’ye kilitler)',
     arrow_tip: 'Ok: kuyruktan uca sürükleyin (Shift 45° açıya oturtur)',
@@ -111,6 +111,7 @@ export const tr: Draft = {
     paste: 'Yapıştır',
     hand_hint: 'Gezinmek için sürükleyin; yakınlaştırmak için iki parmakla sıkıştırın veya Ctrl + kaydırın',
     eraser_hint: 'Saydam olana kadar siler. JPEG saydam alanları beyaz kaydeder.',
+    blur_hint: 'Bulanıklaştırma bazen geri çözülebilir. Özel bir şeyi gizlemek için üzerini Dolu seçili bir Dikdörtgen ile kapatın.',
     fill_hint: 'Birinci renkle doldurmak için bir alana dokunun',
   },
   zoom: {

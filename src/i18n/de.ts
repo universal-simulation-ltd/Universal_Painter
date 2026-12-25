@@ -57,7 +57,7 @@ export const de: Draft = {
     pencil_tip: 'Bleistift: harte Linien, pixelgenau',
     brush_tip: 'Pinsel: weiche, runde Striche, die dem Stiftdruck folgen',
     eraser_tip: 'Radierer: macht durchsichtig',
-    blur_tip: 'Verpixeln: über ein Gesicht, ein Kennzeichen oder Privates ziehen',
+    blur_tip: 'Verpixeln: über einen Bildteil ziehen, um ihn in große Blöcke zu verwandeln',
     fill_tip: 'Füllen: flutet eine Fläche mit der ersten Farbe',
     line_tip: 'Linie: von Ende zu Ende ziehen (Umschalt rastet auf 45° ein)',
     arrow_tip: 'Pfeil: vom Ende zur Spitze ziehen (Umschalt rastet bei 45° ein)',
@@ -111,6 +111,7 @@ export const de: Draft = {
     paste: 'Einfügen',
     hand_hint: 'Ziehen zum Umsehen; zum Zoomen mit zwei Fingern ziehen oder Strg + Scrollen',
     eraser_hint: 'Macht durchsichtig. Ein JPEG speichert Durchsichtiges als Weiß.',
+    blur_hint: 'Verpixeltes lässt sich manchmal zurückrechnen. Um Privates zu verbergen, decke es mit einem gefüllten Rechteck ab.',
     fill_hint: 'Auf eine Fläche tippen, um sie mit der ersten Farbe zu füllen',
   },
   zoom: {

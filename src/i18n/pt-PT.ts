@@ -57,7 +57,7 @@ export const ptPT: Draft = {
     pencil_tip: 'Lápis: linhas nítidas, exatas ao píxel',
     brush_tip: 'Pincel: traços suaves e redondos que seguem a pressão da caneta',
     eraser_tip: 'Borracha: apaga até ficar transparente',
-    blur_tip: 'Desfocar: arraste sobre um rosto, uma matrícula ou algo privado',
+    blur_tip: 'Desfocar: arraste sobre uma parte da imagem para a transformar em blocos grandes',
     fill_tip: 'Preencher: inunda uma área com a primeira cor',
     line_tip: 'Linha: arraste de uma ponta à outra (Shift fixa a 45°)',
     arrow_tip: 'Seta: arraste da cauda até à ponta (Shift ajusta a 45°)',
@@ -111,6 +111,7 @@ export const ptPT: Draft = {
     paste: 'Colar',
     hand_hint: 'Arraste para percorrer; junte os dedos ou Ctrl + roda para fazer zoom',
     eraser_hint: 'Apaga até ficar transparente. Um JPEG guarda o transparente como branco.',
+    blur_hint: 'Por vezes o desfoque pode ser revertido. Para esconder algo privado, tape-o com um Retângulo na opção Preenchida.',
     fill_hint: 'Toque numa área para a preencher com a primeira cor',
   },
   zoom: {

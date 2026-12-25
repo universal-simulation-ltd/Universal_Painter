@@ -57,7 +57,7 @@ export const fr: Draft = {
     pencil_tip: 'Crayon : traits nets, au pixel près',
     brush_tip: 'Pinceau : traits doux et ronds qui suivent la pression du stylet',
     eraser_tip: 'Gomme : efface jusqu’à la transparence',
-    blur_tip: 'Flouter : glissez sur un visage, une plaque ou tout ce qui est privé',
+    blur_tip: 'Flouter : glissez sur une partie de l’image pour la transformer en gros blocs',
     fill_tip: 'Remplir : inonde une zone avec la première couleur',
     line_tip: 'Ligne : tirer d’un bout à l’autre (Maj aligne à 45°)',
     arrow_tip: 'Flèche : glissez de la queue à la pointe (Maj aligne sur 45°)',
@@ -111,6 +111,7 @@ export const fr: Draft = {
     paste: 'Coller',
     hand_hint: 'Faire glisser pour parcourir ; pincer ou Ctrl + molette pour zoomer',
     eraser_hint: 'Efface jusqu’à la transparence. Un JPEG enregistre la transparence en blanc.',
+    blur_hint: 'Un flou peut parfois être inversé. Pour cacher une information privée, couvrez-la d’un Rectangle en mode Rempli.',
     fill_hint: 'Toucher une zone pour la remplir avec la première couleur',
   },
   zoom: {

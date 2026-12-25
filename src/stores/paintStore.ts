@@ -36,8 +36,8 @@ interface PaintState {
   tolerance: number
   fontSize: number
   bold: boolean
-  /** Blur tool: the side of each mosaic block, in picture pixels. */
-  blockSize: number
+  /** Blur tool: the side of each mosaic block, in picture pixels; null follows the picture's size. */
+  blockSize: number | null
   /** The rectangle drawn with the select tool, in picture pixels. */
   selection: Rect | null
   zoom: number
@@ -75,7 +75,7 @@ const TOOL_DEFAULTS = {
   tolerance: 20,
   fontSize: 32,
   bold: false,
-  blockSize: 24,
+  blockSize: null as number | null,
 }
 
 export const usePaintStore = create<PaintState>((set) => ({
@@ -109,4 +109,9 @@ export function sizeKey(tool: Tool): keyof PaintState['sizes'] | null {
   if (tool === 'pencil' || tool === 'brush' || tool === 'eraser') return tool
   if (tool === 'line' || tool === 'arrow' || tool === 'box' || tool === 'ellipse') return 'shape'
   return null
+}
+
+/** The block the Blur tool starts with: large beside the picture, so little of what was there is left. */
+export function autoBlock(width: number, height: number): number {
+  return Math.max(24, Math.round(Math.max(width, height) / 40))
 }
